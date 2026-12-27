@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+  <meta name="theme-color" content="#080e12">
+  <meta name="description" content="Nightshift — a cinematic, browser-playable tactical arena shooter.">
+  <title>NIGHTSHIFT // Blacksite</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;500;600;700;800;900&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main id="game-shell" class="game-shell">
+    <canvas id="view" aria-label="Nightshift game view"></canvas>
+    <div class="scanlines" aria-hidden="true"></div>
+    <div class="vignette" aria-hidden="true"></div>
+    <div id="hud" class="hud hidden">
+      <header class="topbar">
+        <div class="brand-mark"><span class="brand-symbol">N<span>/</span></span><span class="brand-name">NIGHTSHIFT<small>BLACKSITE // SECTOR 09</small></span></div>
+        <div class="objective"><span class="eyebrow">CURRENT OBJECTIVE</span><strong id="objective-text">NEUTRALIZE HOSTILES</strong><span class="objective-sub" id="wave-text">WAVE 01 — INBOUND</span></div>
+        <button class="icon-button" id="pause-button" aria-label="Pause game">Ⅱ</button>
+      </header>
+      <div class="mission-tag"><span class="live-dot"></span><span>LIVE OPERATION</span><i>•</i><span id="location-label">COLD STORAGE</span></div>
+      <div class="crosshair" id="crosshair"><i></i><i></i><i></i><i></i><b></b></div>
+      <div id="hit-marker" class="hit-marker">×</div>
+      <div class="center-message" id="center-message"></div>
+      <div class="bottom-left status-card">
+        <div class="card-label"><span>OPERATOR STATUS</span><span id="operator-state">READY</span></div>
+        <div class="health-row"><span class="health-icon">+</span><div class="meter"><div id="health-fill" class="meter-fill health-fill"></div></div><strong id="health-number">100</strong></div>
+        <div class="armor-row"><span class="armor-icon">▰</span><div class="meter"><div id="armor-fill" class="meter-fill armor-fill"></div></div><strong id="armor-number">50</strong></div>
+      </div>
+      <div class="bottom-center interaction" id="interaction"><span class="keycap">E</span> <span id="interaction-label">PICK UP</span></div>
+      <div class="bottom-right weapon-card">
+        <div class="weapon-meta"><span class="eyebrow" id="weapon-class">ASSAULT RIFLE</span><span class="weapon-slot">01 <i>/</i> 02</span></div>
+        <div class="ammo-line"><strong id="ammo-current">30</strong><span class="ammo-divider">/</span><span id="ammo-reserve">120</span><div class="ammo-icon">▤</div></div>
+        <div class="weapon-name" id="weapon-name">VANGUARD <span>AR-9</span></div>
+        <div class="weapon-bottom"><span id="reload-label">FULL METAL JACKET</span><span class="fire-mode"><i></i> AUTO</span></div>
+      </div>
+      <div class="kill-feed" id="kill-feed"></div>
+      <div class="round-banner" id="round-banner"><span>WAVE</span><strong>01</strong><i>HOSTILES INBOUND</i></div>
+      <div class="mini-help"><span>WASD <i>MOVE</i></span><span>SHIFT <i>SPRINT</i></span><span>R <i>RELOAD</i></span><span>1 / 2 <i>SWITCH</i></span></div>
+      <div class="damage-flash" id="damage-flash"></div>
+    </div>
+
+    <section id="title-screen" class="overlay title-screen">
+      <div class="title-backdrop"></div>
+      <div class="title-content">
+        <div class="pretitle"><span class="live-dot"></span> CLASSIFIED // OPERATION NIGHTFALL</div>
+        <div class="title-lockup"><span class="title-small">THEY OWN THE NIGHT.</span><h1>NIGHT<span>SHIFT</span></h1><div class="title-rule"><i></i><span>BLACKSITE</span><i></i></div></div>
+        <p class="title-copy">The perimeter is gone. The comms are dead.<br>Make every round count.</p>
+        <button class="primary-button" id="deploy-button"><span>DEPLOY</span><b>↗</b></button>
+        <div class="title-footer"><span>FIELD KIT <b>01</b></span><span>SOLO OPERATION</span><span>SECTOR <b>09</b></span></div>
+      </div>
+      <div class="title-right"><div class="intel-label">FIELD REPORT <span>09.17.24</span></div><div class="intel-line"></div><p>UNAUTHORIZED<br>PERSONNEL<br>WILL BE <b>ENGAGED.</b></p><div class="intel-coordinate">35°41'22.0"N<br>139°41'30.1"E</div></div>
+      <div class="menu-bottom"><span>NIGHTSHIFT <i>© 2026</i></span><span>WAVE SURVIVAL <i>//</i> BUILT FOR THE AFTER HOURS</span><button id="settings-button">SETTINGS <b>↗</b></button></div>
+    </section>
+
+    <section id="pause-screen" class="overlay modal-overlay hidden">
+      <div class="modal-panel"><div class="modal-kicker">OPERATION PAUSED // 09</div><h2>TAKE A<br><span>BREATHER.</span></h2><p>The night isn't going anywhere.</p><button class="primary-button" id="resume-button"><span>RESUME OPERATION</span><b>↗</b></button><button class="text-button" id="restart-button">RESTART FROM BEGINNING</button><div class="modal-controls">WASD MOVE <i>·</i> MOUSE AIM <i>·</i> LMB FIRE <i>·</i> R RELOAD</div></div>
+    </section>
+
+    <section id="settings-screen" class="overlay modal-overlay hidden">
+      <div class="modal-panel settings-panel"><button class="close-button" id="settings-close">×</button><div class="modal-kicker">FIELD CONFIGURATION</div><h2>YOUR<br><span>LOADOUT.</span></h2>
+        <label class="setting-row"><span>LOOK SENSITIVITY<small>Adjust horizontal aim response</small></span><input id="sensitivity" type="range" min="0.5" max="2" step="0.1" value="1"><b id="sensitivity-value">1.0×</b></label>
+        <label class="setting-row"><span>MASTER VOLUME<small>Sound effects and field ambience</small></span><input id="volume" type="range" min="0" max="1" step="0.05" value="0.55"><b id="volume-value">55%</b></label>
+        <label class="setting-row"><span>VISUAL QUALITY<small>Rendering resolution and effects</small></span><select id="quality"><option value="0.65">LOW</option><option value="0.85">MEDIUM</option><option value="1" selected>HIGH</option><option value="1.25">ULTRA</option></select></label>
+        <button class="primary-button" id="settings-done"><span>CONFIRM SETTINGS</span><b>↗</b></button>
+      </div>
+    </section>
+
+    <section id="end-screen" class="overlay modal-overlay hidden">
+      <div class="modal-panel"><div class="modal-kicker" id="end-kicker">OPERATION COMPLETE</div><h2 id="end-title">NIGHT<br><span>SECURED.</span></h2><p id="end-copy">You made it out. Most don't.</p><div class="stat-row"><div><small>HOSTILES</small><b id="final-kills">0</b></div><div><small>WAVE</small><b id="final-wave">01</b></div><div><small>ACCURACY</small><b id="final-accuracy">0%</b></div></div><button class="primary-button" id="again-button"><span>DEPLOY AGAIN</span><b>↗</b></button></div>
+    </section>
+    <div id="toast" class="toast"></div>
+    <div class="mobile-controls hidden" id="mobile-controls"><div class="move-pad"><button data-move="forward">▲</button><div><button data-move="left">◀</button><button data-move="back">▼</button><button data-move="right">▶</button></div></div><button class="touch-fire" id="touch-fire">FIRE</button><button class="touch-reload" id="touch-reload">↻</button></div>
+  </main>
+  <script src="src/game.js"></script>
+</body>
+</html>
